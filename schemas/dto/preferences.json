@@ -54,7 +54,7 @@
         "accent": {
           "description": "The user's accent; null follows the organisation's. Palette of @abeon/ui (ADR-0009 amendment).",
           "type": ["string", "null"],
-          "enum": ["cyberstudio", "graphite", "light", "indigo", "blue", "emerald", "violet", "rose", "orange", null]
+          "enum": ["cyberstudio", "light", "graphite", "contrast", "indigo", "violet", null]
         },
         "sidebarCollapsed": { "type": "boolean" },
         "recents": {

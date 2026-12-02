@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Abeon\SDK\DTO;
 
+use Abeon\SDK\Theme\Accent;
+
 /**
  * A client organisation (ADR-0016).
  *
@@ -41,7 +43,7 @@ final readonly class Tenant
             logoUrl: isset($data['logo_url']) ? (string) $data['logo_url'] : null,
             current: isset($data['current']) ? (bool) $data['current'] : null,
             host:    isset($data['host']) ? (string) $data['host'] : null,
-            accent:  isset($data['accent']) ? (string) $data['accent'] : null,
+            accent:  Accent::normalize($data['accent'] ?? null),
         );
     }
 

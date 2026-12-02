@@ -181,8 +181,25 @@ final class PreferencesControllerTest extends TestCase
 
     public function test_an_accent_from_the_palette_or_null_is_stored(): void
     {
-        $this->assertSame('emerald', $this->patch($this->controller(1), ['chrome' => ['accent' => 'emerald']])['chrome']['accent']);
+        $this->assertSame('contrast', $this->patch($this->controller(1), ['chrome' => ['accent' => 'contrast']])['chrome']['accent']);
         $this->assertNull($this->patch($this->controller(1), ['chrome' => ['accent' => null]])['chrome']['accent']);
+    }
+
+    public function test_a_retired_accent_is_stored_as_its_successor(): void
+    {
+        $this->assertSame('violet', $this->patch($this->controller(1), ['chrome' => ['accent' => 'rose']])['chrome']['accent']);
+        $this->assertSame('violet', $this->controller(1)->read(42, 1)['chrome']['accent']);
+    }
+
+    public function test_a_retired_accent_stored_before_is_read_as_its_successor(): void
+    {
+        $this->capsule->getConnection()->table(PreferencesController::TABLE)->insert([
+            'user_id'     => 42,
+            'org_id'      => 1,
+            'preferences' => json_encode(['version' => 1, 'chrome' => ['accent' => 'emerald']]),
+        ]);
+
+        $this->assertSame('cyberstudio', $this->controller(1)->read(42, 1)['chrome']['accent']);
     }
 
     public function test_an_accent_outside_the_palette_is_refused(): void

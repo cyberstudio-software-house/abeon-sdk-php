@@ -3,6 +3,17 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.26.0] — 2026-12-02
+
+### Changed
+
+- Theme profiles (`Accent::NAMES`) are now `cyberstudio`, `light`, `graphite`, `contrast`, `indigo`
+  and `violet`. `contrast` is new: a high-contrast profile for accessibility.
+- Retired names keep working: `Accent::normalize()` reads `blue`, `emerald` and `orange` as
+  `cyberstudio` and `rose` as `violet`. The preferences endpoint accepts them and stores the new
+  name; a stored value is read as the new name; `Tenant::accent` is normalised and an unknown value
+  becomes `null`.
+
 ## [0.25.0] — 2026-11-27
 
 ### Added

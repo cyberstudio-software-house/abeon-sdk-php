@@ -73,6 +73,10 @@ class PreferencesController
 
         $this->assertChromeKeysAreKnown($incoming);
 
+        if (is_array($incoming['chrome'] ?? null) && isset($incoming['chrome']['accent'])) {
+            $incoming['chrome']['accent'] = Accent::normalize($incoming['chrome']['accent']);
+        }
+
         $orgId   = $this->requireOrgId();
         $current = $this->read((int) $user->id, $orgId);
         $merged  = $this->mergeTopLevel($current, $incoming);
@@ -105,6 +109,10 @@ class PreferencesController
         $decoded = is_string($raw) ? json_decode($raw, true) : null;
         if (! is_array($decoded)) {
             return self::defaults();
+        }
+
+        if (is_array($decoded['chrome'] ?? null) && isset($decoded['chrome']['accent'])) {
+            $decoded['chrome']['accent'] = Accent::normalize($decoded['chrome']['accent']);
         }
 
         return $decoded;
@@ -203,8 +211,8 @@ class PreferencesController
             ]);
         }
 
-        // `null` means "as my organisation"; anything else must be a palette entry.
-        if (array_key_exists('accent', $chrome) && $chrome['accent'] !== null && ! Accent::isKnown($chrome['accent'])) {
+        // `null` means "as my organisation"; anything else must be a palette entry or a retired name.
+        if (array_key_exists('accent', $chrome) && $chrome['accent'] !== null && Accent::normalize($chrome['accent']) === null) {
             throw InvalidQueryException::withErrors([
                 'chrome.accent' => ['Unknown accent. Use one of: '.implode(', ', Accent::NAMES).'.'],
             ]);
