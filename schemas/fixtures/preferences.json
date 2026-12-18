@@ -28,6 +28,8 @@
     "theme": "system",
     "accent": null,
     "sidebarCollapsed": false,
+    "shortcuts": true,
+    "nextUi": false,
     "recents": []
   }
 }

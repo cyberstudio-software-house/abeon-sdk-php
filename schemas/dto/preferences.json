@@ -57,6 +57,8 @@
           "enum": ["cyberstudio", "light", "graphite", "contrast", "indigo", "violet", null]
         },
         "sidebarCollapsed": { "type": "boolean" },
+        "shortcuts": { "type": "boolean", "description": "Single-key go-to shortcuts (g p …); false turns them off (WCAG 2.1.4)." },
+        "nextUi": { "type": "boolean", "description": "\"Nowy wygląd (beta)\": the redesigned shell and screens." },
         "recents": {
           "type": "array",
           "items": {

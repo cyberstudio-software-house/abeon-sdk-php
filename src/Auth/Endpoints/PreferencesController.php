@@ -178,6 +178,8 @@ class PreferencesController
                 'accent'           => null,
                 'sidebarCollapsed' => false,
                 'recents'          => [],
+                'shortcuts'        => true,
+                'nextUi'           => false,
             ],
         ];
     }
@@ -209,6 +211,12 @@ class PreferencesController
                     array_values($unknown),
                 ),
             ]);
+        }
+
+        foreach (['shortcuts', 'nextUi'] as $flag) {
+            if (array_key_exists($flag, $chrome) && ! is_bool($chrome[$flag])) {
+                throw InvalidQueryException::withErrors(["chrome.{$flag}" => ['Must be true or false.']]);
+            }
         }
 
         // `null` means "as my organisation"; anything else must be a palette entry or a retired name.

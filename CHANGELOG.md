@@ -3,6 +3,12 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.26.1] — 2026-12-18
+
+### Fixed
+
+- Preferences accept `chrome.shortcuts` (single-key shortcuts on/off, default true) and `chrome.nextUi` ("Nowy wygląd (beta)", default false). Both switches in the shared Settings page were answered with 422 "Unknown chrome preference".
+
 ## [0.26.0] — 2026-12-02
 
 ### Changed

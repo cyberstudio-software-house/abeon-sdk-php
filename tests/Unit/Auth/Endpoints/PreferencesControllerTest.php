@@ -172,6 +172,21 @@ final class PreferencesControllerTest extends TestCase
         $this->patch($this->controller(1), ['chrome' => ['sidebarColapsed' => true]]);
     }
 
+    public function test_the_shortcut_and_new_look_switches_are_stored(): void
+    {
+        $merged = $this->patch($this->controller(1), ['chrome' => ['shortcuts' => false, 'nextUi' => true]]);
+
+        $this->assertFalse($merged['chrome']['shortcuts']);
+        $this->assertTrue($merged['chrome']['nextUi']);
+    }
+
+    public function test_a_switch_that_is_not_a_boolean_is_refused(): void
+    {
+        $this->expectException(InvalidQueryException::class);
+
+        $this->patch($this->controller(1), ['chrome' => ['nextUi' => 'yes']]);
+    }
+
     public function test_an_unknown_namespace_is_still_accepted(): void
     {
         $merged = $this->patch($this->controller(1), ['crm' => ['lastBoard' => 7]]);
