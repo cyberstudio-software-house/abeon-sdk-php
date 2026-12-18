@@ -3,6 +3,12 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.27.0] — 2026-12-18
+
+### Changed
+
+- `chrome.nextUi` ("Nowy wygląd") now defaults to true: the redesigned shell is on unless the user turns it off.
+
 ## [0.26.1] — 2026-12-18
 
 ### Fixed

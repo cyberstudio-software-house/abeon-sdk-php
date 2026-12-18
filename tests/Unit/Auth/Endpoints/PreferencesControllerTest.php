@@ -174,10 +174,15 @@ final class PreferencesControllerTest extends TestCase
 
     public function test_the_shortcut_and_new_look_switches_are_stored(): void
     {
-        $merged = $this->patch($this->controller(1), ['chrome' => ['shortcuts' => false, 'nextUi' => true]]);
+        $merged = $this->patch($this->controller(1), ['chrome' => ['shortcuts' => false, 'nextUi' => false]]);
 
         $this->assertFalse($merged['chrome']['shortcuts']);
-        $this->assertTrue($merged['chrome']['nextUi']);
+        $this->assertFalse($merged['chrome']['nextUi']);
+    }
+
+    public function test_the_new_look_is_on_by_default(): void
+    {
+        $this->assertTrue(PreferencesController::defaults()['chrome']['nextUi']);
     }
 
     public function test_a_switch_that_is_not_a_boolean_is_refused(): void

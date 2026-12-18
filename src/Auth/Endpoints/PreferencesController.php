@@ -179,7 +179,7 @@ class PreferencesController
                 'sidebarCollapsed' => false,
                 'recents'          => [],
                 'shortcuts'        => true,
-                'nextUi'           => false,
+                'nextUi'           => true,
             ],
         ];
     }

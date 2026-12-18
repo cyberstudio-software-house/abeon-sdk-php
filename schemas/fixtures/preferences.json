@@ -29,7 +29,7 @@
     "accent": null,
     "sidebarCollapsed": false,
     "shortcuts": true,
-    "nextUi": false,
+    "nextUi": true,
     "recents": []
   }
 }
