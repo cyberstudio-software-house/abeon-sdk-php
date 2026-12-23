@@ -25,7 +25,7 @@ A local spike on 2026-12-23 tested the decision below with Claude Code 2.1.357 a
 Agents connect to `https://{platform host}/mcp`. The gateway is a separate process whose code lives in
 `abeon-unified`, like the router. It validates the agent's token, reads the organisation from it, finds the
 instance in the registry, merges the tool lists of the consented applications and forwards calls. It holds no
-session, knows no roles and grants nothing.
+session, knows no roles and grants nothing. The ingress sends `/mcp` straight to it, past the instance router.
 
 Each application serves its own tools at an internal `/mcp`, built from an SDK module. Tool names carry the
 application's prefix (`cms_list_sites`).
@@ -38,6 +38,9 @@ parameter (RFC 8707) required and equal to the gateway's address, `iss` in the a
 
 Clients identify themselves with a Client ID Metadata Document, fetched through `OutboundClient` (ADR-0041)
 and only from hosts on an allowlist. Dynamic registration is not offered.
+
+The issuer is the platform host. auth-ui serves the metadata documents and the consent there and relays the
+token endpoint to Auth, so an agent never needs an address of Auth itself.
 
 ### 3. Two agent tokens, never a user token
 
@@ -95,7 +98,8 @@ connection, with the same-client race window ADR-0023 already has.
 - A stolen connection reaches every consented application, not one.
 - A gateway outage cuts off all agents. Panels and public sites are not affected.
 - Each call costs an exchange. The spike measured a median of 100 ms through the gateway against 19 ms
-  directly, on development servers. Caching the application token and the tool list removes most of it.
+  directly, on development servers. The gateway therefore keeps an application token for up to five minutes
+  and a tool list for one.
 - A project's `.mcp.json` cannot name the organisation. Tools that write must return its name.
 - Auth becomes a public OAuth server, which is a larger surface to maintain.
 
@@ -115,4 +119,5 @@ connection, with the same-client race window ADR-0023 already has.
   [client registration](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration)
 - Related: ADR-0005, ADR-0024, ADR-0031, ADR-0039, ADR-0041, ADR-0042
 - Spike: local branches `spike/mcp` in `abeon-auth`, `abeon-unified` and `abeon-cms`. Not production code.
-- Not tested: HTTPS, claude.ai, Cursor and VS Code, the router in front of the gateway, more than one application.
+- Implementation notes: `abeon-auth/docs/notes/mcp.md`, `abeon-unified/docs/notes/mcp-gateway.md`, `abeon-cms/docs/mcp.md`.
+- Not tested yet: HTTPS and the cluster, claude.ai, Cursor and VS Code, a second real application.

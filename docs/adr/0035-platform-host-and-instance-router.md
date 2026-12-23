@@ -165,5 +165,5 @@ owner and an address.
 - **Nothing here is implemented yet.** This is a decision taken before the code, so that the change to
   `Organisation::effectiveHost()`, the router in place of `tools/proxy.py`'s host-only routing, and the
   launcher in `auth-ui` explain themselves by one record rather than by each other.
-- **Amended 2026-12-23 by [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** `/mcp` on the platform host goes to the MCP gateway,
-  without the cookie check and without a redirect to login.
+- **Amended 2026-12-23 by [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** `/mcp` on the platform host goes from the
+  ingress to the MCP gateway, not to this router: no cookie check and no redirect to login.
