@@ -58,6 +58,8 @@ use Abeon\SDK\Files\Processing\Toolbox;
 use Abeon\SDK\Files\Uploads;
 use Abeon\SDK\Support\PathPrefix;
 use Abeon\SDK\Tenancy\TenantContext;
+use Abeon\SDK\Mcp\AgentContext;
+use Abeon\SDK\Mcp\AuthenticateAgent;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -134,6 +136,7 @@ class AbeonServiceProvider extends ServiceProvider
         $router->aliasMiddleware('abeon.correlation', CorrelationIdMiddleware::class);
         $router->aliasMiddleware('abeon.auth', AuthMiddleware::class);
         $router->aliasMiddleware('abeon.service', ServiceAuthMiddleware::class);
+        $router->aliasMiddleware('abeon.agent', AuthenticateAgent::class);
         $router->aliasMiddleware('abeon.version', VersionHeadersMiddleware::class);
         $router->aliasMiddleware('abeon.cors', Cors::class);
 
@@ -158,6 +161,7 @@ class AbeonServiceProvider extends ServiceProvider
     {
         $this->app->scoped(CorrelationContext::class);
         $this->app->scoped(AuthContext::class);
+        $this->app->scoped(AgentContext::class);
 
         // Scoped, like AuthContext — a singleton would carry one request's
         // organisation into the next (ADR-0018).

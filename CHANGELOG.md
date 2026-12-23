@@ -3,6 +3,17 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.28.0] — unreleased
+
+### Added
+
+- `Abeon\SDK\Mcp` (ADR-0046): `JwtValidator::decodeAgent()`, the `abeon.agent` middleware for an application's internal `/mcp`, and `AgentTool`, whose permission and level are checked on every call and whose calls are written to the audit log. Needs `laravel/mcp` in the application.
+- `OutboundClient::send()` takes `keepBytes` for callers that need more than the 1 KB excerpt.
+
+### Changed
+
+- `mcp` is a platform service that may sign without an organisation binding (ADR-0039). A service that sets `ABEON_UNBOUND_SERVICES` itself has to add it.
+
 ## [0.27.0] — 2026-12-18
 
 ### Changed
