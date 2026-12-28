@@ -40,6 +40,6 @@ final class EnsureAppEntitled
             }
         }
 
-        abort(403, 'You are not entitled to this application.');
+        throw new AppNotEntitled($app);
     }
 }

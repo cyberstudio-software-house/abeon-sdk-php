@@ -15,6 +15,15 @@ final class SendPanelToPlatformTest extends PanelTestCase
         $this->get('/settings?tab=a')->assertRedirect('http://app.ddev.site:8150/cms/settings?tab=a');
     }
 
+    public function test_an_inertia_visit_is_sent_with_a_full_page_location(): void
+    {
+        config(['abeon.platform_url' => 'http://app.ddev.site:8150/cms']);
+
+        $this->withHeaders(['X-Inertia' => 'true'])->get('/settings')
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', 'http://app.ddev.site:8150/cms/settings');
+    }
+
     public function test_requests_through_the_platform_and_api_calls_are_left_alone(): void
     {
         config(['abeon.platform_url' => 'http://app.ddev.site:8150/cms']);

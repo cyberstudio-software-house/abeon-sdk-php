@@ -29,6 +29,10 @@ final class SendPanelToPlatform
             return $next($request);
         }
 
+        if ($request->headers->has('X-Inertia')) {
+            return response('', 409)->header('X-Inertia-Location', $platform.$request->getRequestUri());
+        }
+
         return redirect()->away($platform.$request->getRequestUri());
     }
 }
