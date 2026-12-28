@@ -39,3 +39,8 @@ had `kubectl`. It left no trace in any audit log, and a client whose AI was off 
 - New operator abilities add a `platform.*` name and an Auth endpoint; they do not widen any client token.
 - Clients can ask for AI from their application (`POST /api/v1/ai/enable-request`); the request reaches
   the operator's `platform.ai.manage` holders as a notification, at most once a day per organisation.
+
+## References
+
+- **Proposed amendment 2026-12-23, [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** `platform.mcp.manage`, enabling MCP and its applications
+  for an organisation. Not in force until ADR-0046 is accepted.

@@ -3,6 +3,18 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.27.1] — 2026-12-28
+
+### Fixed
+
+- A JSON request without a session gets a 401 problem response instead of a redirect to the login screen.
+- An Inertia visit to an instance's own address is sent to the platform with 409 and `X-Inertia-Location` instead of a cross-origin redirect.
+- The entitlement refusal is `Abeon\SDK\Panel\AppNotEntitled` (403), so applications can render their own page for it.
+
+### Added
+
+- Notifications carry an optional `org_id` in the schema.
+
 ## [0.27.0] — 2026-12-18
 
 ### Changed

@@ -134,3 +134,5 @@ The Auth service issues the access token as an httpOnly cookie on `.abeon.pl` (c
   — an impersonated token must be distinguishable from an ordinary one in every service and in the audit
   log. The claim table above gains `act` at that point, along with the `User` DTO in both SDKs; it is
   recorded here now so the shape is not invented under deadline later.
+- **Proposed amendment 2026-12-23, [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** a third token type, `agent`, whose `aud` names one
+  receiver instead of `abeon`. Not in force until ADR-0046 is accepted.
