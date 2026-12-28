@@ -91,7 +91,7 @@ final class HandoffCallbackController
      */
     private function safeNext(string $next): string
     {
-        if ($next === '' || ! str_starts_with($next, '/') || str_starts_with($next, '//') || str_contains($next, '\\')) {
+        if ($next === '' || ! str_starts_with($next, '/') || str_starts_with($next, '//') || str_contains($next, '\\') || preg_match('/[\x00-\x1F\x7F]/', $next) === 1) {
             return '/';
         }
 

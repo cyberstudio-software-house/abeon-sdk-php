@@ -238,6 +238,38 @@ final class TokenRefreshTest extends PanelTestCase
         Http::assertSentCount(1);
     }
 
+    public function test_set_cookie_from_auth_is_read_whatever_its_case(): void
+    {
+        Http::fake([
+            '*/api/v1/auth/refresh' => Http::response(
+                $this->refreshBody(),
+                200,
+                ['set-cookie' => $this->refreshCookies()],
+            ),
+        ]);
+
+        $refreshed = app(TokenRefresher::class)->attempt('refresh-token-1');
+
+        $this->assertNotNull($refreshed);
+        $this->assertSame($this->refreshCookies(), $refreshed->setCookies);
+    }
+
+    public function test_auth_sees_the_browser_user_agent_and_address(): void
+    {
+        $this->fakeSuccessfulRefresh();
+
+        $this->withUnencryptedCookie('abeon_token', self::EXPIRED)
+            ->withUnencryptedCookie('abeon_refresh', 'refresh-token-1')
+            ->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->withHeader('User-Agent', 'BrowserUA/1.0')
+            ->get('/')
+            ->assertOk();
+
+        Http::assertSent(fn ($request): bool => $request->url() === 'http://localhost:8138/api/v1/auth/refresh'
+            && $request->header('User-Agent') === ['BrowserUA/1.0']
+            && $request->header('X-Forwarded-For') === ['203.0.113.7']);
+    }
+
     public function test_the_refresh_cookie_reaches_auth(): void
     {
         // Auth reads the refresh token from a cookie, and the relay talks upstream with

@@ -61,7 +61,7 @@ final class HandoffCallbackTest extends PanelTestCase
             'access_token' => 'a', 'refresh_token' => 'r', 'expires_in' => 900, 'refresh_expires_in' => 60,
         ]])]);
 
-        foreach (['https://evil.test/', '//evil.test/', '/\\evil.test'] as $next) {
+        foreach (['https://evil.test/', '//evil.test/', '/\\evil.test', "/\t/evil.test", "/\n/evil.test", "/\x7F/evil.test"] as $next) {
             $this->get('/auth/callback?code=abc&next='.urlencode($next))->assertRedirect('/');
         }
     }

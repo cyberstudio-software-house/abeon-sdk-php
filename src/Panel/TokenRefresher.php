@@ -156,11 +156,16 @@ final class TokenRefresher
         $url = rtrim((string) config('abeon.auth.url'), '/').'/api/v1/auth/refresh';
         $cookieName = (string) config('abeon.auth.cookies.refresh', 'abeon_refresh');
 
+        $client = request();
+        $headers = array_filter([
+            'Accept'          => 'application/json',
+            'Cookie'          => $cookieName.'='.$refreshToken,
+            'User-Agent'      => (string) $client->userAgent(),
+            'X-Forwarded-For' => (string) $client->ip(),
+        ], static fn (string $value): bool => $value !== '');
+
         try {
-            $response = Http::withHeaders([
-                'Accept' => 'application/json',
-                'Cookie' => $cookieName.'='.$refreshToken,
-            ])->timeout(self::CALL_TIMEOUT_SECONDS)->post($url);
+            $response = Http::withHeaders($headers)->timeout(self::CALL_TIMEOUT_SECONDS)->post($url);
         } catch (\Throwable $e) {
             // Auth being unreachable is not the same as the session being over. Say so
             // in the log, because the user-visible outcome — a bounce to login — looks
@@ -181,7 +186,7 @@ final class TokenRefresher
         }
 
         /** @var list<string> $setCookies */
-        $setCookies = array_values($response->headers()['Set-Cookie'] ?? []);
+        $setCookies = array_values($response->toPsrResponse()->getHeader('Set-Cookie'));
 
         return new RefreshedSession($accessToken, $setCookies, $response->body());
     }
