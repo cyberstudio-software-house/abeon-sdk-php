@@ -3,6 +3,15 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [Unreleased]
+
+### Added
+
+- Signed event envelopes (`docs/event-signing.md`). `OutboxDrainer` adds a `signature` field — a compact RS256 JWS by the service's own key (`ABEON_SERVICE_JWT_PRIVATE_KEY` / `ABEON_SERVICE_JWT_KID`) over `event_id`, `event_type`, `source`, `org_id` and a SHA-256 of the canonical envelope. Without a key it publishes unsigned, as before.
+- `EventConsumer` verifies the signature with the JWKS and the ADR-0039 key bindings. A forged or tampered envelope is dead-lettered (`event-consumer.signature-rejected`); a verified one reaches handlers with `Event::$verifiedSource`, `Event::$verifiedOrgId` and `isVerified()`.
+- `abeon.events.require_signature` (`ABEON_EVENTS_REQUIRE_SIGNATURE`, default `false`) dead-letters unsigned events.
+- `JwtValidator::decodeEventSignature()`; `schemas/events/_envelope.json` has the optional `signature`.
+
 ## [0.27.2] — 2026-12-28
 
 ### Fixed

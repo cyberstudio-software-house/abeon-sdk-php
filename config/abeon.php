@@ -64,6 +64,7 @@ return [
         'connection_timeout'   => (float) env('ABEON_RABBITMQ_CONNECTION_TIMEOUT', 3.0),
         'read_write_timeout'   => (float) env('ABEON_RABBITMQ_RW_TIMEOUT', 3.0),
         'health_probe_timeout' => (float) env('ABEON_RABBITMQ_HEALTH_TIMEOUT', 2.0),
+        'require_signature'    => (bool) env('ABEON_EVENTS_REQUIRE_SIGNATURE', false),
         'outbox' => [
             'connection'    => env('ABEON_OUTBOX_CONNECTION'), // default DB connection if null
             'batch_size'    => (int) env('ABEON_OUTBOX_BATCH_SIZE', 100),

@@ -40,6 +40,7 @@ class EventConsumer
         private readonly Container $container,
         private readonly AbeonConfig $config,
         ?LoggerInterface $logger = null,
+        private readonly ?EventSignature $signatures = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -148,7 +149,13 @@ class EventConsumer
             return;
         }
 
-        $event = Event::fromEnvelope($decoded);
+        $event = $this->verified($decoded);
+
+        if ($event === null) {
+            $channel->basic_nack($deliveryTag, multiple: false, requeue: false);
+
+            return;
+        }
 
         if ($this->processed->isProcessed($event->eventId)) {
             $channel->basic_ack($deliveryTag);
@@ -226,6 +233,44 @@ class EventConsumer
         } finally {
             $this->correlation->clear();
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $envelope
+     */
+    private function verified(array $envelope): ?Event
+    {
+        $event = Event::fromEnvelope($envelope);
+
+        try {
+            $publisher = ($this->signatures ?? new EventSignature($this->config))->verify($envelope);
+        } catch (Throwable $e) {
+            $this->logger->error('event-consumer.signature-rejected', [
+                'event_id'   => $event->eventId,
+                'event_type' => $event->eventType,
+                'source'     => $event->source,
+                'org_id'     => $event->orgId,
+                'reason'     => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        if ($publisher !== null) {
+            return $event->withVerifiedPublisher($publisher['source'], $publisher['org_id']);
+        }
+
+        if ($this->config->eventsRequireSignature()) {
+            $this->logger->error('event-consumer.unsigned', [
+                'event_id'   => $event->eventId,
+                'event_type' => $event->eventType,
+                'source'     => $event->source,
+            ]);
+
+            return null;
+        }
+
+        return $event;
     }
 
     private function assertAcceptsVersion(EventHandler $handler, Event $event): void

@@ -38,6 +38,10 @@
         "correlation_id": { "type": "string" },
         "causation_id":   { "type": ["string", "null"] }
       }
+    },
+    "signature": {
+      "type": "string",
+      "description": "Optional compact JWS (RS256) by the publisher's service key over event_id, event_type, source, org_id and a SHA-256 of the canonical envelope (docs/event-signing.md). Absent = unsigned."
     }
   },
   "additionalProperties": false

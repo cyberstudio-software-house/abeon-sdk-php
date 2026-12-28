@@ -135,6 +135,17 @@ class AbeonConfig
         return $key;
     }
 
+    public function hasServiceJwtKey(): bool
+    {
+        return (string) $this->config->get('abeon.auth.service_jwt.private_key', '') !== ''
+            && (string) $this->config->get('abeon.auth.service_jwt.kid', '') !== '';
+    }
+
+    public function eventsRequireSignature(): bool
+    {
+        return filter_var($this->config->get('abeon.events.require_signature', false), FILTER_VALIDATE_BOOLEAN);
+    }
+
     public function serviceJwtKid(): string
     {
         $kid = (string) $this->config->get('abeon.auth.service_jwt.kid', '');

@@ -21,6 +21,10 @@ class JwtValidator
 
     public const JWK_ORG = 'abeon_org_id';
 
+    public const EVENT_AUDIENCE = 'abeon-events';
+
+    public const EVENT_TYPE = 'event';
+
     public function __construct(
         private readonly JwksClient $jwks,
         private readonly AbeonConfig $config,
@@ -41,19 +45,7 @@ class JwtValidator
             // set here so it holds for every validator. See docs/notes/jwt-validation.md.
             JWT::$leeway = $this->config->authLeewaySeconds();
 
-            $kid = $this->kid($token);
-            $jwk = $this->jwks->findKey($kid);
-            if ($jwk === null) {
-                // Possible key rotation — flush cache and try once more.
-                $this->jwks->flush();
-                $jwk = $this->jwks->findKey($kid);
-            }
-            if ($jwk === null) {
-                throw AuthException::unauthenticated("Unknown JWT signing key: {$kid}");
-            }
-
-            $key     = JWK::parseKey($jwk);
-            $payload = (array) JWT::decode($token, $key);
+            [$jwk, $kid, $payload] = $this->verifiedPayload($token);
 
             $this->assertClaim($payload, 'aud', $this->config->authAudience());
             $this->assertLifetime($payload);
@@ -65,6 +57,51 @@ class JwtValidator
         } catch (Throwable $e) {
             throw AuthException::unauthenticated($e->getMessage());
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws AuthException
+     */
+    public function decodeEventSignature(string $token): array
+    {
+        try {
+            JWT::$leeway = $this->config->authLeewaySeconds();
+
+            [$jwk, $kid, $payload] = $this->verifiedPayload($token);
+
+            $this->assertClaim($payload, 'aud', self::EVENT_AUDIENCE);
+            $this->assertClaim($payload, 'type', self::EVENT_TYPE);
+            $this->assertKeyOwnsIdentity($jwk, $kid, $payload);
+
+            return $payload;
+        } catch (AuthException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw AuthException::unauthenticated($e->getMessage());
+        }
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: string, 2: array<string, mixed>}
+     */
+    private function verifiedPayload(string $token): array
+    {
+        $kid = $this->kid($token);
+        $jwk = $this->jwks->findKey($kid);
+        if ($jwk === null) {
+            // Possible key rotation — flush cache and try once more.
+            $this->jwks->flush();
+            $jwk = $this->jwks->findKey($kid);
+        }
+        if ($jwk === null) {
+            throw AuthException::unauthenticated("Unknown JWT signing key: {$kid}");
+        }
+
+        $payload = (array) JWT::decode($token, JWK::parseKey($jwk));
+
+        return [$jwk, $kid, $payload];
     }
 
     /**
@@ -171,7 +208,7 @@ class JwtValidator
             );
         }
 
-        if (($claims['type'] ?? null) === 'service') {
+        if (in_array($claims['type'] ?? null, ['service', self::EVENT_TYPE], true)) {
             // A service token is self-signed, so its claimed name has to match the key
             // it was signed with. `iss` is still checked against `service_name` to keep
             // the two fields of the token consistent with each other.

@@ -25,7 +25,31 @@ final readonly class Event
         public Actor $actor,
         public array $data,
         public array $metadata = [],
+        public ?string $verifiedSource = null,
+        public ?int $verifiedOrgId = null,
     ) {
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verifiedSource !== null;
+    }
+
+    public function withVerifiedPublisher(string $source, ?int $orgId): self
+    {
+        return new self(
+            $this->eventId,
+            $this->eventType,
+            $this->timestamp,
+            $this->source,
+            $this->version,
+            $this->orgId,
+            $this->actor,
+            $this->data,
+            $this->metadata,
+            $source,
+            $orgId,
+        );
     }
 
     /**

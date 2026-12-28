@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Abeon\SDK\Tests\Unit\Events;
 
 use Abeon\SDK\Config\AbeonConfig;
+use Abeon\SDK\Events\EventSignature;
 use Abeon\SDK\Events\OutboxDrainer;
 use Abeon\SDK\Events\RabbitMq;
 use Illuminate\Config\Repository;
@@ -12,6 +13,7 @@ use Illuminate\Container\Container;
 use Abeon\SDK\Tests\Support\UsesMariaDb;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use PhpAmqpLib\Channel\AMQPChannel;
+use PhpAmqpLib\Message\AMQPMessage;
 use PHPUnit\Framework\TestCase;
 
 final class OutboxDrainerTest extends TestCase
@@ -58,6 +60,37 @@ final class OutboxDrainerTest extends TestCase
 
         $unprocessed = $this->table()->whereNull('processed_at')->count();
         $this->assertSame(0, $unprocessed);
+    }
+
+    public function test_a_service_with_a_key_publishes_signed_envelopes(): void
+    {
+        $this->insertRow(self::FIRST, 'crm.contact.created');
+
+        $res = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $this->assertNotFalse($res);
+        openssl_pkey_export($res, $pem);
+
+        $channel = $this->createMock(AMQPChannel::class);
+        $rabbit  = $this->createMock(RabbitMq::class);
+        $rabbit->method('channel')->willReturn($channel);
+
+        $config = new AbeonConfig(new Repository(['abeon' => [
+            'service' => ['name' => 'crm'],
+            'auth'    => ['service_jwt' => ['private_key' => $pem, 'kid' => 'crm-kid']],
+            'events'  => ['exchange' => 'abeon.events', 'outbox' => ['connection' => null]],
+        ]]));
+
+        $bodies = [];
+        $channel->method('basic_publish')->willReturnCallback(function (AMQPMessage $message) use (&$bodies): void {
+            $bodies[] = json_decode($message->getBody(), true);
+        });
+
+        (new OutboxDrainer($this->capsule->getDatabaseManager(), $rabbit, $config, signatures: new EventSignature($config)))->drainOnce();
+
+        $this->assertCount(1, $bodies);
+        $this->assertSame(self::FIRST, $bodies[0]['event_id']);
+        $this->assertIsString($bodies[0]['signature']);
+        $this->assertSame(3, count(explode('.', $bodies[0]['signature'])));
     }
 
     public function test_does_not_republish_already_processed_rows(): void

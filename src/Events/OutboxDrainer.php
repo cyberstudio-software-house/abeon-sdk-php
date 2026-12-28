@@ -36,6 +36,7 @@ class OutboxDrainer
         private readonly RabbitMq $rabbit,
         private readonly AbeonConfig $config,
         ?LoggerInterface $logger = null,
+        private readonly ?EventSignature $signatures = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -71,7 +72,7 @@ class OutboxDrainer
 
             try {
                 $message = new AMQPMessage(
-                    body: json_encode($record->envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    body: json_encode($this->signatures?->sign($record->envelope) ?? $record->envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                     properties: [
                         'content_type'  => 'application/json',
                         'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,

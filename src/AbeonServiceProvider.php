@@ -28,6 +28,7 @@ use Abeon\SDK\Events\Commands\PruneEventsCommand;
 use Abeon\SDK\Events\EnvelopeBuilder;
 use Abeon\SDK\Events\EventCatalog;
 use Abeon\SDK\Events\EventConsumer;
+use Abeon\SDK\Events\EventSignature;
 use Abeon\SDK\Events\EventPublisher;
 use Abeon\SDK\Events\OutboxDrainer;
 use Abeon\SDK\Events\OutboxPublisher;
@@ -296,6 +297,11 @@ class AbeonServiceProvider extends ServiceProvider
         $this->app->singleton(ProcessedEvents::class);
         $this->app->singleton(RabbitMq::class);
 
+        $this->app->singleton(EventSignature::class, fn ($app): EventSignature => new EventSignature(
+            $app->make(AbeonConfig::class),
+            $app->make(JwtValidator::class),
+        ));
+
         $this->app->singleton(OutboxDrainer::class, function ($app) {
             return new OutboxDrainer(
                 db:     $app->make(DatabaseManager::class),
@@ -304,6 +310,7 @@ class AbeonServiceProvider extends ServiceProvider
                 logger: $app->bound(\Psr\Log\LoggerInterface::class)
                     ? $app->make(\Psr\Log\LoggerInterface::class)
                     : null,
+                signatures: $app->make(EventSignature::class),
             );
         });
 
@@ -318,6 +325,7 @@ class AbeonServiceProvider extends ServiceProvider
                 logger:      $app->bound(\Psr\Log\LoggerInterface::class)
                     ? $app->make(\Psr\Log\LoggerInterface::class)
                     : null,
+                signatures:  $app->make(EventSignature::class),
             );
         });
 
