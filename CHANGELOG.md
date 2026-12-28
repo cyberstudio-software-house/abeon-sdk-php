@@ -3,7 +3,7 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
-## [Unreleased]
+## [0.27.2] — 2026-12-28
 
 ### Fixed
 
