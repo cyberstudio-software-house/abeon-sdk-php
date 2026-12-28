@@ -72,6 +72,22 @@ final class PanelMiddlewareTest extends PanelTestCase
             ->assertHeader('X-Inertia-Location', 'http://localhost:8140/login?redirect='.urlencode('http://localhost/settings'));
     }
 
+    public function test_a_json_request_without_a_session_gets_a_problem_answer(): void
+    {
+        $this->getJson('/settings')
+            ->assertStatus(401)
+            ->assertHeader('Content-Type', 'application/problem+json')
+            ->assertJsonPath('status', 401)
+            ->assertJsonPath('type', 'https://api.abeon.pl/errors/unauthorized')
+            ->assertJsonPath('instance', '/settings');
+    }
+
+    public function test_a_browser_without_a_session_is_sent_to_login(): void
+    {
+        $this->get('/settings')
+            ->assertRedirect('http://localhost:8140/login?redirect='.urlencode('http://localhost/settings'));
+    }
+
     public function test_a_token_for_another_organisation_is_its_own_refusal(): void
     {
         config(['abeon.service.org_id' => '7']);

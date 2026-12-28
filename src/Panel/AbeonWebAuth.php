@@ -9,6 +9,7 @@ use Abeon\SDK\Auth\JwtValidator;
 use Abeon\SDK\Config\AbeonConfig;
 use Abeon\SDK\DTO\User;
 use Abeon\SDK\Exceptions\AuthException;
+use Abeon\SDK\Http\ProblemDetailsRenderer;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -107,6 +108,14 @@ final class AbeonWebAuth
 
         $url = $loginUrl.'?redirect='.urlencode($request->fullUrl());
 
-        return $request->header('X-Inertia') ? response('', 409, ['X-Inertia-Location' => $url]) : redirect()->away($url);
+        if ($request->header('X-Inertia')) {
+            return response('', 409, ['X-Inertia-Location' => $url]);
+        }
+
+        if ($request->expectsJson()) {
+            return app(ProblemDetailsRenderer::class)->renderStatus(401, 'Not signed in.', '/'.ltrim($request->path(), '/'));
+        }
+
+        return redirect()->away($url);
     }
 }

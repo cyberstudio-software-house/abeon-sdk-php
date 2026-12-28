@@ -356,6 +356,20 @@ final class SchemaContractTest extends TestCase
         $this->assertInvalid('events/notification-requested.json', ['channels' => ['in_app', 'sms']], 'notification-requested.json');
     }
 
+    public function test_notification_fixture_matches_schema(): void
+    {
+        $this->assertValid('dto/notification.json', $this->fixture('notification.json'));
+    }
+
+    public function test_a_notification_org_id_is_optional_and_nullable(): void
+    {
+        $notification = $this->fixtureArray('notification.json');
+        $this->assertValid('dto/notification.json', ['org_id' => null] + $notification);
+        unset($notification['org_id']);
+        $this->assertValid('dto/notification.json', $notification);
+        $this->assertInvalid('dto/notification.json', ['org_id' => '3'], 'notification.json');
+    }
+
     public function test_notification_preferences_fixture_matches_schema(): void
     {
         $this->assertValid('dto/notification-preferences.json', $this->fixture('notification-preferences.json'));

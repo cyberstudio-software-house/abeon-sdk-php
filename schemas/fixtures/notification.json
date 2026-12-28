@@ -1,0 +1,16 @@
+{
+  "id": "4f1c2a8e-6b7d-4e2a-9c3f-1a2b3c4d5e6f",
+  "user_id": 42,
+  "org_id": 3,
+  "type": "crm.deal.assigned",
+  "title": "Przypisano Ci szansę sprzedaży",
+  "body": "Acme Sp. z o.o. — 50 000 PLN",
+  "icon": "briefcase",
+  "action_url": "/crm/deals/abc-123",
+  "source_app": "crm",
+  "read_at": null,
+  "created_at": "2026-12-28T09:00:00Z",
+  "metadata": {
+    "deal_id": "abc-123"
+  }
+}
