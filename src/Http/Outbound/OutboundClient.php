@@ -46,9 +46,10 @@ final class OutboundClient
 
     /**
      * @param  array<string, string>  $headers
+     * @param  int  $keepBytes  how much of the answer to return, at most `MAX_READ`
      * @param  bool  $allowHttp  only for checking whether a link answers: no secret is sent
      */
-    public function send(string $method, string $url, array $headers = [], ?string $body = null, bool $allowHttp = false, int $timeoutSeconds = 10): OutboundResponse
+    public function send(string $method, string $url, array $headers = [], ?string $body = null, bool $allowHttp = false, int $timeoutSeconds = 10, int $keepBytes = self::EXCERPT): OutboundResponse
     {
         $started = hrtime(true);
         $target = $this->target($url, $allowHttp);
@@ -87,7 +88,7 @@ final class OutboundClient
             $read .= $chunk;
         }
         $stream->close();
-        $excerpt = mb_strcut($read, 0, self::EXCERPT, 'UTF-8');
+        $excerpt = mb_strcut($read, 0, min($keepBytes, self::MAX_READ), 'UTF-8');
         $status = $response->status();
 
         return new OutboundResponse($status, self::elapsed($started), $excerpt, $status >= 300 && $status < 400 ? OutboundResponse::REDIRECT : null);

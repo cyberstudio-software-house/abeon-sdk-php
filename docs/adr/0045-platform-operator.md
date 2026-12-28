@@ -42,5 +42,5 @@ had `kubectl`. It left no trace in any audit log, and a client whose AI was off 
 
 ## References
 
-- **Proposed amendment 2026-12-23, [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** `platform.mcp.manage`, enabling MCP and its applications
-  for an organisation. Not in force until ADR-0046 is accepted.
+- **Amended 2026-12-23 by [ADR-0046](0046-mcp-gateway-and-agent-tokens.md):** `platform.mcp.manage`, enabling MCP and its applications
+  for an organisation.

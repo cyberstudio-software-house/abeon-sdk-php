@@ -25,7 +25,7 @@ return [
         'issuer'   => env('ABEON_AUTH_ISSUER', 'abeon-auth'),
         // ADR-0039: only these services may sign service tokens with a key that is not bound
         // to an organisation. A business-application instance's key always carries one.
-        'unbound_services' => env('ABEON_UNBOUND_SERVICES', 'auth,unified,auth-ui,provisioner'),
+        'unbound_services' => env('ABEON_UNBOUND_SERVICES', 'auth,unified,auth-ui,provisioner,mcp'),
         'audience' => env('ABEON_AUTH_AUDIENCE', 'abeon'),
         // Clock-skew tolerance for exp/nbf, in seconds (ADR-0001 validation rule 5).
         // Zero tolerance means a validator one second ahead of the issuer rejects a
@@ -226,4 +226,9 @@ return [
     'platform_url' => env('ABEON_PLATFORM_URL'),
     'unified'      => ['url' => env('ABEON_UNIFIED_URL')],
     'refresh'      => ['lock_store' => env('ABEON_REFRESH_LOCK_STORE')],
+
+    // ADR-0046: calls one agent connection may make to this application per minute.
+    'mcp' => [
+        'calls_per_minute' => (int) env('ABEON_MCP_CALLS_PER_MINUTE', 120),
+    ],
 ];

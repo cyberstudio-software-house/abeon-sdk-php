@@ -7,6 +7,7 @@ namespace Abeon\SDK\Auth;
 use Abeon\SDK\Config\AbeonConfig;
 use Abeon\SDK\DTO\User;
 use Abeon\SDK\Exceptions\AuthException;
+use Abeon\SDK\Mcp\AgentToken;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Throwable;
@@ -40,6 +41,33 @@ class JwtValidator
      */
     public function decode(string $token): array
     {
+        return $this->verify($token, $this->config->authAudience());
+    }
+
+    /**
+     * Decode an agent token (ADR-0046) issued for exactly one receiver. `decode()` and `decodeUser()`
+     * refuse it, because its audience is never the platform's own.
+     *
+     * @throws AuthException
+     */
+    public function decodeAgent(string $token, string $audience): AgentToken
+    {
+        $claims = $this->verify($token, $audience);
+
+        if (($claims['type'] ?? null) !== 'agent') {
+            throw AuthException::unauthenticated('Expected agent-type JWT');
+        }
+
+        return AgentToken::fromClaims($claims);
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws AuthException
+     */
+    private function verify(string $token, string $audience): array
+    {
         try {
             // ADR-0001 rule 5: firebase/php-jwt's static leeway defaults to 0, and it is
             // set here so it holds for every validator. See docs/notes/jwt-validation.md.
@@ -47,7 +75,7 @@ class JwtValidator
 
             [$jwk, $kid, $payload] = $this->verifiedPayload($token);
 
-            $this->assertClaim($payload, 'aud', $this->config->authAudience());
+            $this->assertClaim($payload, 'aud', $audience);
             $this->assertLifetime($payload);
             $this->assertKeyOwnsIdentity($jwk, $kid, $payload);
 

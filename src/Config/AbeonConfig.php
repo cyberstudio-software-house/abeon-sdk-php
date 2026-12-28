@@ -74,7 +74,7 @@ class AbeonConfig
      */
     public function unboundServices(): array
     {
-        $value = $this->config->get('abeon.auth.unbound_services', ['auth', 'unified', 'auth-ui', 'provisioner']);
+        $value = $this->config->get('abeon.auth.unbound_services', ['auth', 'unified', 'auth-ui', 'provisioner', 'mcp']);
         $list = is_string($value) ? explode(',', $value) : (array) $value;
 
         return array_values(array_filter(array_map(fn ($name) => trim((string) $name), $list), fn ($name) => $name !== ''));
@@ -88,6 +88,11 @@ class AbeonConfig
     public function authMaxTokenLifetime(): int
     {
         return (int) $this->config->get('abeon.auth.max_token_lifetime', 86400);
+    }
+
+    public function agentCallsPerMinute(): int
+    {
+        return max(1, (int) $this->config->get('abeon.mcp.calls_per_minute', 120));
     }
 
     public function authAudience(): string
