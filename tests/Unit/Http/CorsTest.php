@@ -13,16 +13,17 @@ use PHPUnit\Framework\TestCase;
 
 final class CorsTest extends TestCase
 {
-    private function cors(array $allowed): Cors
+    private function cors(array $allowed, string $env = 'local', ?\Psr\Log\LoggerInterface $logger = null): Cors
     {
         $repo = new Repository([
+            'app'   => ['env' => $env],
             'abeon' => [
                 'service' => ['name' => 'crm'],
                 'cors'    => ['allowed_origins' => $allowed],
             ],
         ]);
 
-        return new Cors(new AbeonConfig($repo));
+        return new Cors(new AbeonConfig($repo), $logger);
     }
 
     public function test_attaches_headers_for_allow_listed_origin(): void
@@ -101,5 +102,29 @@ final class CorsTest extends TestCase
             ->handle($request, fn () => new Response('ok'));
 
         $this->assertNull($response->headers->get('Access-Control-Allow-Origin'));
+    }
+
+    public function test_wildcard_is_refused_in_production(): void
+    {
+        $request = Request::create('/x');
+        $request->headers->set('Origin', 'https://anywhere.example');
+        $logger = new class () extends \Psr\Log\AbstractLogger {
+            /** @var list<string> */
+            public array $warnings = [];
+
+            public function log($level, \Stringable|string $message, array $context = []): void
+            {
+                if ($level === 'warning') {
+                    $this->warnings[] = (string) $message;
+                }
+            }
+        };
+
+        $response = $this->cors(['*', 'https://app.abeon.pl'], 'production', $logger)
+            ->handle($request, fn () => new Response('ok'));
+
+        $this->assertNull($response->headers->get('Access-Control-Allow-Origin'));
+        $this->assertNull($response->headers->get('Access-Control-Allow-Credentials'));
+        $this->assertSame(['abeon.cors.wildcard-refused-in-production'], $logger->warnings);
     }
 }

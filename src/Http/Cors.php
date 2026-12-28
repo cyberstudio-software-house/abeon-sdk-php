@@ -7,6 +7,7 @@ namespace Abeon\SDK\Http;
 use Abeon\SDK\Config\AbeonConfig;
 use Closure;
 use Illuminate\Http\Request;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,15 +19,17 @@ use Symfony\Component\HttpFoundation\Response;
  * hand-roll CORS — drift inevitable.
  *
  * Reads `abeon.cors.allowed_origins` (CSV env: `ABEON_CORS_ALLOWED_ORIGINS`).
- * Use `*` to allow any origin (development only; pairs poorly with credentials).
+ * Use `*` to allow any origin (development only; refused when APP_ENV=production).
  *
  * Echoes the inbound `Origin` only if it matches the allow-list (never `*`
  * when credentials are involved, per the CORS spec).
  */
 class Cors
 {
-    public function __construct(private readonly AbeonConfig $config)
-    {
+    public function __construct(
+        private readonly AbeonConfig $config,
+        private readonly ?LoggerInterface $logger = null,
+    ) {
     }
 
     public function handle(Request $request, Closure $next): Response
@@ -69,6 +72,12 @@ class Cors
     private function matchOrigin(string $origin, array $allowed): ?string
     {
         if ($origin === '' || $allowed === []) {
+            return null;
+        }
+
+        if (in_array('*', $allowed, true) && $this->config->isProduction()) {
+            $this->logger?->warning('abeon.cors.wildcard-refused-in-production');
+
             return null;
         }
 

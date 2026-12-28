@@ -26,16 +26,17 @@ use Illuminate\Http\Request;
  *    defaults to null and the framework decides from the scheme it thinks it saw.
  * 3. **`url()` and `route()` generate `http://` links** into an HTTPS site.
  *
- * **What `at` should be.** The default is `*`, which is correct when the only route to
- * the pod is through the ingress — the usual arrangement here — and wrong the moment
- * anything can reach it directly, because then a client sets its own
- * `X-Forwarded-For` and picks its own address. That matters beyond logging: Auth
+ * **What `at` should be.** The default is the private ranges pod networks use, so a peer
+ * on a public address cannot set its own `X-Forwarded-For` and pick its own address.
+ * `*` is still accepted, and is wrong the moment anything can reach the pod directly. That matters beyond logging: Auth
  * throttles failed logins per `(email, ip)`, so a spoofable address is a spoofable
  * counter. Pin `ABEON_TRUSTED_PROXIES` to the ingress CIDR wherever the network does
  * not already guarantee it.
  */
 final class TrustedProxies
 {
+    public const DEFAULT = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.1'];
+
     /**
      * Applied by `AbeonServiceProvider`, so no service has to remember it.
      *
@@ -65,30 +66,30 @@ final class TrustedProxies
     }
 
     /**
-     * `*` or a list of addresses and CIDRs, whichever the operator configured.
+     * `*` or a list of addresses and CIDRs, whichever the operator configured; the private ranges when unset.
      *
      * @return string|list<string>
      */
     public static function proxies(): string|array
     {
-        $configured = config('abeon.http.trusted_proxies', '*');
+        $configured = config('abeon.http.trusted_proxies');
 
         if (is_array($configured)) {
             /** @var list<string> $list */
             $list = array_values(array_filter($configured, 'is_string'));
 
-            return $list === [] ? '*' : $list;
+            return $list === [] ? self::DEFAULT : $list;
         }
 
-        $configured = trim((string) $configured);
+        $configured = trim(is_string($configured) ? $configured : '');
 
-        if ($configured === '' || $configured === '*') {
+        if ($configured === '*') {
             return '*';
         }
 
         /** @var list<string> $list */
         $list = array_values(array_filter(array_map('trim', explode(',', $configured)), fn (string $v): bool => $v !== ''));
 
-        return $list === [] ? '*' : $list;
+        return $list === [] ? self::DEFAULT : $list;
     }
 }

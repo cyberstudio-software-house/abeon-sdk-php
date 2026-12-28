@@ -102,6 +102,17 @@ final class TrustedProxiesTest extends TestCase
         $this->assertSame('198.51.100.4', $middleware->handle($direct, fn ($r) => $r)->ip());
     }
 
+    public function test_a_public_peer_cannot_pick_its_own_address_by_default(): void
+    {
+        $request = Request::create('http://pod-internal/login');
+        $request->headers->set('X-Forwarded-For', '203.0.113.9');
+        $request->server->set('REMOTE_ADDR', '198.51.100.4');
+
+        $handled = (new TrustProxies())->handle($request, fn (Request $r): Request => $r);
+
+        $this->assertSame('198.51.100.4', $handled->ip());
+    }
+
     public function test_the_configured_value_is_parsed_into_a_list(): void
     {
         config(['abeon.http.trusted_proxies' => ' 10.0.0.0/8 , 192.168.0.0/16 ']);
@@ -114,7 +125,7 @@ final class TrustedProxiesTest extends TestCase
         // nothing" — and trusting nothing is the broken state this class exists to
         // prevent, so an empty value falls back to the default rather than to silence.
         config(['abeon.http.trusted_proxies' => '']);
-        $this->assertSame('*', TrustedProxies::proxies());
+        $this->assertSame(TrustedProxies::DEFAULT, TrustedProxies::proxies());
 
         config(['abeon.http.trusted_proxies' => ['10.0.0.0/8']]);
         $this->assertSame(['10.0.0.0/8'], TrustedProxies::proxies());

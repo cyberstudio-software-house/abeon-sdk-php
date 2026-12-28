@@ -310,6 +310,11 @@ class AbeonConfig
         return (string) $this->config->get('abeon.logging.correlation_field', 'correlation_id');
     }
 
+    public function isProduction(): bool
+    {
+        return $this->config->get('app.env') === 'production';
+    }
+
     /**
      * @return list<string>
      */

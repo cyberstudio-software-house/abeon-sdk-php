@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Abeon\SDK\Health;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class HealthController
 {
@@ -28,7 +29,11 @@ class HealthController
 
         foreach ($this->checks as $check) {
             $result = $check->run();
-            $results[$check->name()] = $result->toArray();
+            $results[$check->name()] = $result->status === CheckResult::STATUS_OK ? 'up' : $result->status;
+
+            if ($result->status !== CheckResult::STATUS_OK) {
+                Log::warning('abeon.health.check-failed', ['check' => $check->name()] + $result->toArray());
+            }
 
             if ($result->status === CheckResult::STATUS_DOWN) {
                 $overall = CheckResult::STATUS_DOWN;

@@ -3,6 +3,19 @@
 All notable changes to `abeon/sdk` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [Unreleased]
+
+### Fixed
+
+- Token refresh reads Auth's `Set-Cookie` whatever its case and forwards the browser's `User-Agent` and address (`X-Forwarded-For`) to Auth.
+- The handoff callback refuses a `next` with control characters, so `/\t/evil` cannot become `//evil`.
+
+### Changed
+
+- `/health/ready` answers `{"status": "...", "checks": {"db": "up|down|degraded"}}`; error messages and latency go to the log (`abeon.health.check-failed`), not the response.
+- CORS refuses `*` when `APP_ENV=production`: the allow-list is treated as empty and `abeon.cors.wildcard-refused-in-production` is logged.
+- `ABEON_TRUSTED_PROXIES` defaults to `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1` instead of `*`, so a public peer can no longer pick its own address with `X-Forwarded-For`. Set `ABEON_TRUSTED_PROXIES=*` to get the old behaviour, or your ingress CIDR if it is public.
+
 ## [0.27.1] — 2026-12-28
 
 ### Fixed

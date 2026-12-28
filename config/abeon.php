@@ -149,14 +149,12 @@ return [
         /*
          | Which proxies this service believes about `X-Forwarded-*`.
          |
-         | `*` is right when the only route to the pod is through the ingress, which is
-         | the usual arrangement here. It is wrong the moment anything can reach the pod
-         | directly: a client then sets its own `X-Forwarded-For` and picks its own
-         | address, and Auth throttles failed logins per `(email, ip)` — a spoofable
-         | address is a spoofable counter. Pin this to the ingress CIDR wherever the
-         | network does not already guarantee it. Comma-separated.
+         | Defaults to the private ranges pod networks use. `*` is accepted but wrong the
+         | moment anything can reach the pod directly: a client then sets its own
+         | `X-Forwarded-For` and picks its own address, and Auth throttles failed logins
+         | per `(email, ip)`. Pin this to the ingress CIDR where you can. Comma-separated.
          */
-        'trusted_proxies' => env('ABEON_TRUSTED_PROXIES', '*'),
+        'trusted_proxies' => env('ABEON_TRUSTED_PROXIES', '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1'),
     ],
 
     /*

@@ -172,7 +172,7 @@ Run: `php artisan abeon:events:outbox-drain` and `php artisan abeon:events:consu
 | `ABEON_RABBITMQ_DLX` | `abeon.events.dlx` | Dead-letter exchange. |
 | `ABEON_OUTBOX_RETENTION_DAYS` | `30` | How long `abeon:events:prune` keeps a processed outbox row or a recorded processed event. |
 | `ABEON_CONSUMER_SLOW_HANDLER_SECONDS` | `5` | A handler slower than this is logged. Nothing is interrupted. |
-| `ABEON_TRUSTED_PROXIES` | `*` | Which proxies this service believes about `X-Forwarded-*`. Pin it to the ingress CIDR where the network does not already guarantee it — every per-address guard reads the result. |
+| `ABEON_TRUSTED_PROXIES` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1` | Which proxies this service believes about `X-Forwarded-*`. Pin it to the ingress CIDR where the network does not already guarantee it — every per-address guard reads the result. |
 | `ABEON_HEALTH_CHECKS` | `db` | Comma list of checks for `/health/ready`. |
 | `ABEON_OUTBOX_BATCH_SIZE` | `100` | Max rows fetched per drainer pass. |
 | `ABEON_OUTBOX_POLL_INTERVAL` | `1` | Seconds drainer sleeps when outbox is empty. |
